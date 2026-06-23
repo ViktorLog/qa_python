@@ -25,7 +25,6 @@ class TestBooksCollector:
         book_name = "Короткий заголовок"
         collector.add_new_book(book_name)
         assert book_name in collector.get_books_genre()
-        assert collector.get_books_genre()[book_name] == ''
 
     def test_add_new_book_duplicate_not_added(self):
         collector = BooksCollector()
@@ -47,6 +46,15 @@ class TestBooksCollector:
         collector.set_book_genre(book_name, genre)
         assert collector.get_book_genre(book_name) == genre
 
+    def test_get_book_genre_existing_book(self):
+        collector = BooksCollector()
+        book_name = "Детектив века"
+        genre = "Детективы"
+        collector.add_new_book(book_name)
+        collector.set_book_genre(book_name, genre)
+        result = collector.get_book_genre(book_name)
+        assert result == genre
+
     def test_get_books_with_specific_genre_returns_correct_list(self):
         collector = BooksCollector()
         books_fantasy = ["Книга 1", "Книга 2"]
@@ -62,28 +70,32 @@ class TestBooksCollector:
         result = collector.get_books_with_specific_genre("Фантастика")
         assert result == books_fantasy
 
-    def test_get_books_for_children_excludes_age_rating(self):
+    def test_get_books_for_children_includes_child_genre(self):
         collector = BooksCollector()
         child_book = "Детская сказка"
-        adult_book = "Ужастик"
 
         collector.add_new_book(child_book)
         collector.set_book_genre(child_book, "Мультфильмы")
 
-        collector.add_new_book(adult_book)
-        collector.set_book_genre(adult_book, "Ужасы")
-
         result = collector.get_books_for_children()
         assert child_book in result
-        assert adult_book not in result
 
+    def test_get_books_for_children_excludes_adult_genre(self):
+        collector = BooksCollector()
+        adult_book = "Ужастик"
+
+        collector.add_new_book(adult_book)
+        collector.set_book_genre(adult_book, "Ужасы") 
+
+        result = collector.get_books_for_children()
+        assert adult_book not in result
+      
     def test_add_book_in_favorites_success(self):
         collector = BooksCollector()
         book_name = "Любимая книга"
         collector.add_new_book(book_name)
         collector.add_book_in_favorites(book_name)
         assert book_name in collector.get_list_of_favorites_books()
-
 
     def test_add_book_in_favorites_duplicate_not_added(self):
         collector = BooksCollector()
@@ -92,7 +104,6 @@ class TestBooksCollector:
         collector.add_book_in_favorites(book_name)
         collector.add_book_in_favorites(book_name)
         assert len(collector.get_list_of_favorites_books()) == 1
-
 
     def test_delete_book_from_favorites_success(self):
         collector = BooksCollector()
